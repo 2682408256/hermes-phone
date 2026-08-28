@@ -183,3 +183,24 @@ apps/desktop/assets/icon.png   (1024×1024, 桌面版官方图标)
 NextChat 默认 `stream:true`。hermes -z 是一次性输出，无法真流式，
 但可以**单块直出**：跑完 hermes 后发一条含完整 delta.content 的 chunk + `[DONE]`，
 所有 OpenAI 客户端都能正常接收。同时实现了 `GET /v1/models` 供前端拉模型列表。
+
+## 16. 仪表盘默认英文的真相 + 强制中文补丁
+
+**真相**：hermes dashboard 的语言**只读浏览器 localStorage**（key `hermes-locale`），
+**不读 config.yaml**（`display.language` 只管 CLI 静态消息）。无存储时硬编码英文：
+```js
+function getInitialLocale() {
+  const stored = localStorage.getItem("hermes-locale");
+  if (stored && isLocale(stored)) return stored;
+  return "en";   // ← 兜底硬编码
+}
+```
+
+**强制中文补丁**（改 pip 包内构建产物）：
+```bash
+JS=$(ls /opt/hermes-venv/lib/python3.11/site-packages/hermes_cli/web_dist/assets/index-*.js)
+# 把 minified 的  catch{}return`en`}  改成  catch{}return`zh`}
+# 注意: 用引号包住 heredoc 写补丁脚本，反引号会被 shell 当命令执行!
+```
+localStorage 有值时仍优先（用户在 UI 切换过就尊重用户选择）。改完重启仪表盘生效。
+⚠️ APK WebView 可能缓存旧 JS → 若打开还是英文，清掉 Hermes助手 的应用缓存再开。
