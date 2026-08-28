@@ -1,0 +1,12 @@
+# 复制为 /root/.hermes/config.yaml 使用
+model:
+  default: deepseek-v4-flash-0731   # 换成你的模型名
+  provider: custom
+  base_url: https://YOUR-ENDPOINT/v1
+  api_key: sk-YOUR-KEY-HERE
+
+custom_providers:
+  - name: my-endpoint
+    base_url: https://YOUR-ENDPOINT/v1
+    api_key: sk-YOUR-KEY-HERE
+    model: deepseek-v4-flash-0731
