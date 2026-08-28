@@ -7,21 +7,23 @@
 ┌─────────────── 手机 (Android) ───────────────┐
 │                                              │
 │   Hermes助手 APK (WebView)                    │
-│     ├── 打开时检查 http://127.0.0.1:9119      │
+│     ├── 打开时检查 http://127.0.0.1:3000      │
 │     ├── 未运行 → Termux RUN_COMMAND 自动启动  │
-│     └── 加载官方 Web 仪表盘 (全屏)            │
+│     └── 加载中文聊天界面 NextChat (全屏)            │
 │              │                               │
 │   Termux (宿主) ──proot-distro── Ubuntu 22.04 │
 │       ├── hermes-agent 0.19.0 (Python 3.11)  │
+│       ├── 中文UI :3000 (NextChat)            │
 │       ├── 仪表盘  :9119 (hermes dashboard)   │
-│       ├── 桥接服务 :8787 (OpenAI 兼容 API)    │
+│       ├── 桥接服务 :8787 (OpenAI 兼容+SSE)    │
 │       └── Gradle/JDK/SDK (APK 构建链, aarch64)│
 └──────────────────────────────────────────────┘
 ```
 
 ## 特性
 
-- ✅ 官方 Hermes Web 仪表盘（聊天 / 配置 / API keys / 会话管理，非终端 TUI）
+- ✅ **纯中文聊天界面**（NextChat / ChatGPT-Next-Web，官方开源，中文优先）
+- ✅ 官方 Hermes Web 仪表盘（:9119，英文，用于配置/会话管理）
 - ✅ APK 打开自动检查 → 自动启动后端 → 全屏 WebView（无标题栏）
 - ✅ 官方 Hermes 图标（5 种分辨率）
 - ✅ 任意 OpenAI 兼容第三方端点（config.yaml 一行切换）
@@ -33,9 +35,9 @@
 | 路径 | 说明 |
 |---|---|
 | `android/` | Android APK 工程（Gradle 8.11.1 / AGP 8.10.1，含 wrapper） |
-| `backend/` | 桥接服务 + 服务管理脚本 + 模型配置示例 |
+| `backend/` | 桥接服务 + 服务管理脚本 + NextChat 部署脚本 + 模型配置示例 |
 | `docs/lessons-learned.md` | **踩坑经验总结**（必读，都是搜不到的坑） |
-| `dist/hermes-v2.1.apk` | 已签名的安装包（官方图标版） |
+| `dist/hermes-v3.0.apk` | 已签名的安装包（官方图标版，指向中文 UI :3000） |
 
 ## 快速开始
 

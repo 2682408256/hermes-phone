@@ -159,3 +159,27 @@ apps/desktop/assets/icon.png   (1024×1024, 桌面版官方图标)
 - 大文件下载优先镜像（华为云 python / 腾讯 gradle / 清华 pypi）
 - github 直连不稳 → `wget -c -t 8` 断点续传
 - 反编译 AGP jar 定位校验逻辑：`javap -p -c com.android.build.gradle.internal.res.Aapt2FromMaven`
+
+## 14. NextChat (ChatGPT-Next-Web) 部署三连坑
+
+**选择理由**：中文界面、支持自定义 OpenAI 兼容地址、无数据库、Node 轻量部署——
+比 LobeChat 轻、比 Open WebUI 省资源，最适合手机。
+
+1. **BASE_URL 不要带 /v1**：NextChat 拼 URL 是 `baseUrl + "/" + "v1/chat/completions"`，
+   设 `BASE_URL=http://127.0.0.1:8787` 会得到 `/v1/chat/completions`；
+   带 /v1 会得到 `/v1/v1/chat/completions`（FastAPI 404 特征：`{"detail":"Not Found"}`）。
+2. **API 路径带 v1 前缀**：客户端调 `/api/openai/v1/chat/completions`（不是 `/api/openai/chat/completions`），
+   否则 403 "you are not allowed to request ..."（OpenaiPath 白名单是 v1/*）。
+3. **npm 父进程被杀，子进程 next-server 成孤儿**：`kill npm` 不会杀 `next start` 的子进程，
+   重启前必须扫 `/proc/[0-9]*/cmdline` 里匹配 `next-server` 的进程杀掉，否则旧环境变量继续占端口。
+
+其他：
+- 构建脚本用 yarn，没 yarn 就手动 `npm run mask && BUILD_MODE=standalone npx next build`
+- 默认模型环境变量 `DEFAULT_MODEL`；模型列表从桥接的 `GET /v1/models` 拉取（桥接需实现）
+- `next start` 对 standalone 构建会告警，但实际可用；APK 侧健康检查指向 `http://127.0.0.1:3000/`
+
+## 15. 桥接服务 SSE 支持（v1.1）
+
+NextChat 默认 `stream:true`。hermes -z 是一次性输出，无法真流式，
+但可以**单块直出**：跑完 hermes 后发一条含完整 delta.content 的 chunk + `[DONE]`，
+所有 OpenAI 客户端都能正常接收。同时实现了 `GET /v1/models` 供前端拉模型列表。
